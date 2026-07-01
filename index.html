@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Слова</title>
+<style>
+  :root{
+    --bg:#F2F2F7;
+    --card:#FFFFFF;
+    --card-2:#FAFAFC;
+    --label:#1C1C1E;
+    --label-2:#6E6E73;
+    --label-3:#AEAEB2;
+    --sep:#E5E5EA;
+    --accent:#30B36A;
+    --accent-soft:#E3F7EB;
+    --accent-press:#26965A;
+    --green:#34C759;
+    --green-soft:#E6F9EB;
+    --red:#FF3B30;
+    --red-soft:#FFEBEA;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:10px;
+    --shadow:0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(28,28,30,0.06);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+    --header-bg: rgba(242,242,247,0.86);
+    --tabbar-bg: rgba(250,250,252,0.86);
+    --ring-track: #EFEFF2;
+    --option-bg: #FFFFFF;
+  }
+  :root[data-theme="dark"]{
+    --bg:#000000;
+    --card:#1C1C1E;
+    --card-2:#2C2C2E;
+    --label:#FFFFFF;
+    --label-2:#98989D;
+    --label-3:#636366;
+    --sep:#38383A;
+    --accent:#32D74B;
+    --accent-soft:rgba(50,215,75,0.16);
+    --accent-press:#28B23E;
+    --green:#30D158;
+    --green-soft:rgba(48,209,88,0.16);
+    --red:#FF453A;
+    --red-soft:rgba(255,69,58,0.16);
+    --shadow:0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.5);
+    --header-bg: rgba(0,0,0,0.8);
+    --tabbar-bg: rgba(18,18,20,0.8);
+    --ring-track: #2C2C2E;
+    --option-bg: #1C1C1E;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    font-family:var(--font);
+    color:var(--label);
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior-y:none;
+    transition:background .25s ease, color .25s ease;
+  }
+  #root{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    position:relative;
+    background:var(--bg);
+    padding-bottom:96px;
+  }
+  /* ---- Header ---- */
+  .header{
+    padding:18px 20px 14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:var(--header-bg);
+    backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:0.5px solid transparent;
+    transition:border-color .2s ease, background .25s ease;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .header.scrolled{border-color:var(--sep);}
+  .theme-toggle{
+    flex-shrink:0;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    border:none;
+    background:var(--card-2);
+    color:var(--label);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    margin-top:2px;
+    transition:background .15s ease, transform .12s ease;
+  }
+  .theme-toggle:active{transform:scale(0.92);}
+  .eyebrow{
+    font-size:13px;
+    font-weight:600;
+    color:var(--accent);
+    letter-spacing:0.02em;
+    margin:0 0 2px;
+    text-transform:uppercase;
+  }
+  .title-lg{
+    font-size:32px;
+    font-weight:700;
+    letter-spacing:-0.02em;
+    margin:0;
+    color:var(--label);
+  }
+  .subtitle{
+    font-size:15px;
+    color:var(--label-2);
+    margin:4px 0 0;
+  }
+  /* ---- Generic ---- */
+  .section{padding:0 16px; margin-top:18px;}
+  .section-title{
+    font-size:13px;
+    font-weight:600;
+    color:var(--label-2);
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    margin:0 0 8px 8px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow);
+  }
+  .list{
+    background:var(--card);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 16px;
+    border-bottom:0.5px solid var(--sep);
+    position:relative;
+  }
+  .row:last-child{border-bottom:none;}
+  .btn{
+    appearance:none;
+    border:none;
+    font-family:inherit;
+    font-size:17px;
+    font-weight:600;
+    border-radius:14px;
+    padding:14px 20px;
+    cursor:pointer;
+    transition:transform .12s ease, opacity .12s ease, background .15s ease;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+  .btn:active{transform:scale(0.97); opacity:0.9;}
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-primary:disabled{background:var(--label-3); color:#fff; cursor:default;}
+  .btn-primary:disabled:active{transform:none;}
+  .btn-secondary{background:var(--accent-soft); color:var(--accent-press);}
+  .btn-ghost{background:transparent; color:var(--accent); padding:10px 12px;}
+  .btn-block{width:100%; text-align:center;}
+  .btn-danger{background:var(--red-soft); color:var(--red);}
+  .input{
+    width:100%;
+    font-family:inherit;
+    font-size:17px;
+    padding:13px 14px;
+    border-radius:12px;
+    border:1px solid var(--sep);
+    background:var(--card-2);
+    color:var(--label);
+    outline:none;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .input:focus{border-color:var(--accent); background:var(--option-bg);}
+  .field-label{
+    font-size:13px;
+    font-weight:600;
+    color:var(--label-2);
+    margin:0 0 6px 4px;
+  }
+  .field{margin-bottom:14px;}
+  .icon{display:block; flex-shrink:0;}
+  .empty{
+    text-align:center;
+    padding:48px 24px;
+    color:var(--label-2);
+  }
+  .empty .icon{margin:0 auto 14px;}
+  .empty-title{font-size:17px; font-weight:600; color:var(--label); margin:0 0 6px;}
+  .empty-text{font-size:15px; margin:0; line-height:1.4;}
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:108px;
+    transform:translateX(-50%);
+    background:rgba(28,28,30,0.92);
+    color:#fff;
+    font-size:14px;
+    font-weight:500;
+    padding:10px 18px;
+    border-radius:100px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.25);
+    z-index:100;
+    backdrop-filter:blur(10px);
+    animation:toastIn .25s ease;
+    max-width:88%;
+    text-align:center;
+  }
+  @keyframes toastIn{from{opacity:0; transform:translateX(-50%) translateY(8px);} to{opacity:1; transform:translateX(-50%) translateY(0);}}
+
+  /* ---- Tab bar ---- */
+  .tabbar{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    max-width:480px;
+    margin:0 auto;
+    display:flex;
+    background:var(--tabbar-bg);
+    backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-top:0.5px solid var(--sep);
+    transition:background .25s ease;
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+    z-index:30;
+  }
+  .tab{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:3px;
+    background:none;
+    border:none;
+    padding:6px 2px 2px;
+    color:var(--label-3);
+    font-family:inherit;
+    font-size:10.5px;
+    font-weight:500;
+    cursor:pointer;
+    position:relative;
+  }
+  .tab.active{color:var(--accent);}
+  .tab .badge{
+    position:absolute;
+    top:0px;
+    right:calc(50% - 18px);
+    background:var(--red);
+    color:#fff;
+    font-size:10px;
+    font-weight:700;
+    min-width:16px;
+    height:16px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0 4px;
+  }
+
+  /* ---- Home ring ---- */
+  .ring-wrap{display:flex; align-items:center; gap:20px; padding:20px;}
+  .ring-stats{flex:1;}
+  .ring-num{font-size:30px; font-weight:700; letter-spacing:-0.02em;}
+  .ring-label{font-size:14px; color:var(--label-2); margin-top:2px;}
+  .stat-row{display:flex; gap:10px; margin-top:14px;}
+  .stat-pill{
+    flex:1;
+    background:var(--card-2);
+    border-radius:12px;
+    padding:10px 12px;
+    text-align:center;
+  }
+  .stat-pill .n{font-size:18px; font-weight:700; font-family:var(--mono);}
+  .stat-pill .l{font-size:11px; color:var(--label-2); margin-top:2px;}
+
+  /* ---- Word row ---- */
+  .word-main{flex:1; min-width:0;}
+  .word-en{font-size:16px; font-weight:600; color:var(--label);}
+  .word-ru{font-size:14px; color:var(--label-2); margin-top:2px;}
+  .status-dot{width:7px; height:7px; border-radius:50%; flex-shrink:0;}
+  .status-new{background:var(--accent);}
+  .status-due{background:var(--red);}
+  .status-ok{background:var(--green);}
+  .trash-btn{
+    background:none; border:none; padding:8px; color:var(--label-3); cursor:pointer; flex-shrink:0;
+  }
+  .confirm-row{display:flex; gap:8px; align-items:center;}
+  .confirm-row .btn{padding:8px 12px; font-size:13px; border-radius:10px;}
+
+  /* ---- Review ---- */
+  .review-card{
+    margin:8px 16px 0;
+    background:var(--card);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    padding:32px 24px;
+    text-align:center;
+    min-height:280px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .review-word{font-size:34px; font-weight:700; letter-spacing:-0.02em;}
+  .review-hint{font-size:13px; color:var(--label-3); margin-top:8px; text-transform:uppercase; letter-spacing:0.04em;}
+  .option-row{
+    margin-top:10px;
+    padding:16px;
+    border-radius:14px;
+    border:1.5px solid var(--sep);
+    background:var(--option-bg);
+    font-size:17px;
+    font-weight:500;
+    text-align:left;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .option-row.correct{background:var(--green-soft); border-color:var(--green); color:#1e7a39;}
+  .option-row.incorrect{background:var(--red-soft); border-color:var(--red); color:#b9281e;}
+  .option-row.dim{opacity:0.5;}
+  .result-banner{
+    display:flex; align-items:center; gap:10px; justify-content:center;
+    font-size:17px; font-weight:600; margin-top:18px;
+    animation:popIn .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .result-banner.ok{color:var(--green);}
+  .result-banner.bad{color:var(--red);}
+  @keyframes popIn{from{opacity:0; transform:scale(0.8);} to{opacity:1; transform:scale(1);}}
+  .example-box{
+    margin-top:16px;
+    background:var(--card-2);
+    border-radius:12px;
+    padding:12px 14px;
+    text-align:left;
+    font-size:14px;
+    color:var(--label-2);
+    line-height:1.5;
+  }
+  .review-progress{
+    display:flex; gap:5px; padding:14px 16px 0;
+  }
+  .review-progress .seg{flex:1; height:4px; border-radius:2px; background:var(--sep);}
+  .review-progress .seg.done{background:var(--accent);}
+  .review-progress .seg.current{background:var(--label-3);}
+
+  .view{animation:fadeIn .2s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ---- Translator ---- */
+  .lang-scroll{display:flex; gap:8px; flex-wrap:wrap; padding:2px 0 6px;}
+  .lang-chip{
+    display:flex; align-items:center; gap:7px; flex-shrink:0;
+    background:var(--card); border:1px solid var(--sep); border-radius:100px;
+    padding:7px 14px 7px 7px; font-family:inherit; font-size:13.5px; font-weight:500;
+    color:var(--label); cursor:pointer; transition:all .15s ease;
+  }
+  .lang-chip.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-press);}
+  .lang-chip:active{transform:scale(0.96);}
+  .flag-icon{flex-shrink:0; display:block; border-radius:4px; box-shadow:0 0 0 1px rgba(0,0,0,0.08);}
+  .translate-result{
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    animation:popIn .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .translate-result .word{font-size:23px; font-weight:700; letter-spacing:-0.01em; text-align:center;}
+  .translate-result .lang-name{font-size:13px; color:var(--label-2);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Icons ---------------- */
+  function icon(name, size, color){
+    size = size || 24; color = color || "currentColor";
+    var s = 'width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon"';
+    var paths = {
+      home: '<path d="M4 11.5L12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9"/>',
+      plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+      list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.2" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.2" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.2" cy="18" r="1.1" fill="currentColor" stroke="none"/>',
+      repeat: '<path d="M4 12a8 8 0 0 1 13.66-5.66L20 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-13.66 5.66L4 16"/><path d="M4 20v-4h4"/>',
+      trash: '<path d="M5 7h14M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0 1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M10 11v6M14 11v6"/>',
+      check: '<path d="M5 13l4 4L19 7"/>',
+      x: '<path d="M6 6l12 12M18 6L6 18"/>',
+      sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
+      book: '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+      chevron: '<path d="M9 6l6 6-6 6"/>',
+      translate: '<circle cx="12" cy="12" r="9"/><path d="M3 9h18M3 15h18"/><path d="M12 3a13 13 0 0 1 0 18a13 13 0 0 1 0-18"/>',
+      sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12h2.5M19 12h2.5M4.2 19.8l1.8-1.8M18 6l1.8-1.8"/>',
+      moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'
+    };
+    return '<svg '+s+'>'+(paths[name]||'')+'</svg>';
+  }
+
+  /* ---------------- Flags (clean flat vectors, no emoji) ---------------- */
+  const FLAGS = {
+    gb: '<rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#FFFFFF" stroke-width="8"/><path d="M30,0 L30,40 M0,20 L60,20" stroke="#FFFFFF" stroke-width="14"/><path d="M30,0 L30,40 M0,20 L60,20" stroke="#C8102E" stroke-width="8"/>',
+    es: '<rect width="60" height="10" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/><rect y="30" width="60" height="10" fill="#AA151B"/><g transform="translate(11,13)"><rect width="13" height="15" rx="1.6" fill="#F1BF00" stroke="#AD1519" stroke-width="0.6"/><rect width="6.2" height="7.2" fill="#AD1519"/><rect x="6.8" width="6.2" height="7.2" fill="#F1BF00"/><rect y="7.8" width="6.2" height="7.2" fill="#F1BF00"/><rect x="6.8" y="7.8" width="6.2" height="7.2" fill="#AD1519"/><circle cx="3.1" cy="3.6" r="1" fill="#F1BF00"/><circle cx="9.9" cy="3.6" r="1" fill="#AD1519"/><circle cx="3.1" cy="11.4" r="1" fill="#AD1519"/><circle cx="9.9" cy="11.4" r="1" fill="#F1BF00"/></g>',
+    fr: '<rect width="20" height="40" fill="#0055A4"/><rect x="20" width="20" height="40" fill="#FFFFFF"/><rect x="40" width="20" height="40" fill="#EF4135"/>',
+    de: '<rect width="60" height="13.3" fill="#000000"/><rect y="13.3" width="60" height="13.3" fill="#DD0000"/><rect y="26.6" width="60" height="13.4" fill="#FFCC00"/>',
+    it: '<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#FFFFFF"/><rect x="40" width="20" height="40" fill="#CE2B37"/>',
+    pt: '<rect width="24" height="40" fill="#046A38"/><rect x="24" width="36" height="40" fill="#DA291C"/><circle cx="24" cy="20" r="7" fill="#FFCC00"/>',
+    cn: '<rect width="60" height="40" fill="#DE2910"/><polygon points="15,9 16.8,13.2 21.5,13.5 17.8,16.4 19.1,21 15,18.2 10.9,21 12.2,16.4 8.5,13.5 13.2,13.2" fill="#FFDE00"/>',
+    jp: '<rect width="60" height="40" fill="#FFFFFF"/><circle cx="30" cy="20" r="11" fill="#BC002D"/>',
+    kr: '<rect width="60" height="40" fill="#FFFFFF"/><g><rect x="20" y="10" width="20" height="10" fill="#CD2E3A"/><rect x="20" y="20" width="20" height="10" fill="#0047A0"/><circle cx="30" cy="15" r="5" fill="#CD2E3A"/><circle cx="30" cy="25" r="5" fill="#0047A0"/></g>',
+    tr: '<rect width="60" height="40" fill="#E30A17"/><circle cx="24" cy="20" r="9" fill="#FFFFFF"/><circle cx="27" cy="20" r="7.2" fill="#E30A17"/><polygon points="36,15 37.3,18.3 41,18.5 38.1,20.8 39,24.3 36,22.3 33,24.3 33.9,20.8 31,18.5 34.7,18.3" fill="#FFFFFF"/>',
+    sa: '<rect width="60" height="40" fill="#006C35"/><path d="M12,14 Q16,10 20,14 Q24,10 28,14 Q32,10 36,14 Q40,10 44,14" stroke="#FFFFFF" stroke-width="2.1" fill="none" stroke-linecap="round"/><path d="M13,19 Q22,15 30,19 Q38,15 46,19" stroke="#FFFFFF" stroke-width="2.1" fill="none" stroke-linecap="round"/><g stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" fill="none"><line x1="11" y1="27" x2="43" y2="27"/><line x1="41.5" y1="24.3" x2="41.5" y2="29.7"/><line x1="43.5" y1="27" x2="47.5" y2="27"/></g>',
+    pl: '<rect width="60" height="20" fill="#FFFFFF"/><rect y="20" width="60" height="20" fill="#DC143C"/>',
+    nl: '<rect width="60" height="13.3" fill="#AE1C28"/><rect y="13.3" width="60" height="13.3" fill="#FFFFFF"/><rect y="26.6" width="60" height="13.4" fill="#21468B"/>',
+    ua: '<rect width="60" height="20" fill="#0057B7"/><rect y="20" width="60" height="20" fill="#FFD700"/>',
+    in: '<rect width="60" height="13.3" fill="#FF9933"/><rect y="13.3" width="60" height="13.3" fill="#FFFFFF"/><rect y="26.6" width="60" height="13.4" fill="#138808"/><circle cx="30" cy="20" r="4" fill="none" stroke="#000080" stroke-width="1"/>',
+    se: '<rect width="60" height="40" fill="#005293"/><rect x="0" y="15" width="60" height="10" fill="#FECC02"/><rect x="20" y="0" width="10" height="40" fill="#FECC02"/>',
+    fi: '<rect width="60" height="40" fill="#FFFFFF"/><rect x="0" y="15" width="60" height="10" fill="#002F6C"/><rect x="18" y="0" width="10" height="40" fill="#002F6C"/>',
+    cz: '<rect width="60" height="40" fill="#FFFFFF"/><rect y="20" width="60" height="20" fill="#D7141A"/><polygon points="0,0 30,20 0,40" fill="#11457E"/>',
+    gr: '<rect width="60" height="40" fill="#0D5EAF"/><rect y="4.4" width="60" height="4.4" fill="#FFFFFF"/><rect y="13.2" width="60" height="4.4" fill="#FFFFFF"/><rect y="22" width="60" height="4.4" fill="#FFFFFF"/><rect y="30.8" width="60" height="4.4" fill="#FFFFFF"/><rect x="0" y="0" width="24" height="24" fill="#0D5EAF"/><rect x="9" y="0" width="6" height="24" fill="#FFFFFF"/><rect x="0" y="9" width="24" height="6" fill="#FFFFFF"/>',
+    il: '<rect width="60" height="40" fill="#FFFFFF"/><rect y="4" width="60" height="4" fill="#0038B8"/><rect y="32" width="60" height="4" fill="#0038B8"/><polygon points="30,12 36,22 24,22" fill="none" stroke="#0038B8" stroke-width="1.6"/><polygon points="30,28 36,18 24,18" fill="none" stroke="#0038B8" stroke-width="1.6"/>',
+    vn: '<rect width="60" height="40" fill="#DA251D"/><polygon points="30,10 32.4,17 40,17 33.8,21.5 36.1,28.5 30,24.3 23.9,28.5 26.2,21.5 20,17 27.6,17" fill="#FFCD00"/>',
+    th: '<rect width="60" height="40" fill="#A51931"/><rect y="6.7" width="60" height="6.7" fill="#F4F5F8"/><rect y="13.4" width="60" height="13.2" fill="#2D2A4A"/><rect y="26.6" width="60" height="6.7" fill="#F4F5F8"/><rect y="33.3" width="60" height="6.7" fill="#A51931"/>',
+    ro: '<rect width="20" height="40" fill="#002B7F"/><rect x="20" width="20" height="40" fill="#FCD116"/><rect x="40" width="20" height="40" fill="#CE1126"/>',
+    id: '<rect width="60" height="20" fill="#CE1126"/><rect y="20" width="60" height="20" fill="#FFFFFF"/>'
+  };
+  function flagIcon(code, size){
+    size = size || 22;
+    const h = Math.round(size*0.72);
+    const inner = FLAGS[code] || FLAGS.gb;
+    return '<svg width="'+size+'" height="'+h+'" viewBox="0 0 60 40" class="flag-icon">'+inner+'</svg>';
+  }
+
+  const LANGUAGES = [
+    {code:"en", name:"Английский", flag:"gb"},
+    {code:"es", name:"Испанский", flag:"es"},
+    {code:"fr", name:"Французский", flag:"fr"},
+    {code:"de", name:"Немецкий", flag:"de"},
+    {code:"it", name:"Итальянский", flag:"it"},
+    {code:"pt", name:"Португальский", flag:"pt"},
+    {code:"zh", name:"Китайский", flag:"cn"},
+    {code:"ja", name:"Японский", flag:"jp"},
+    {code:"ko", name:"Корейский", flag:"kr"},
+    {code:"tr", name:"Турецкий", flag:"tr"},
+    {code:"ar", name:"Арабский", flag:"sa"},
+    {code:"pl", name:"Польский", flag:"pl"},
+    {code:"nl", name:"Голландский", flag:"nl"},
+    {code:"uk", name:"Украинский", flag:"ua"},
+    {code:"hi", name:"Хинди", flag:"in"},
+    {code:"sv", name:"Шведский", flag:"se"},
+    {code:"fi", name:"Финский", flag:"fi"},
+    {code:"cs", name:"Чешский", flag:"cz"},
+    {code:"el", name:"Греческий", flag:"gr"},
+    {code:"he", name:"Иврит", flag:"il"},
+    {code:"vi", name:"Вьетнамский", flag:"vn"},
+    {code:"th", name:"Тайский", flag:"th"},
+    {code:"ro", name:"Румынский", flag:"ro"},
+    {code:"id", name:"Индонезийский", flag:"id"}
+  ];
+
+  /* ---------------- Storage ---------------- */
+  async function loadJSON(key, fallback){
+    try{
+      const res = await window.storage.get(key, false);
+      if(res && res.value) return JSON.parse(res.value);
+      return fallback;
+    }catch(e){ return fallback; }
+  }
+  async function saveJSON(key, value){
+    try{ await window.storage.set(key, JSON.stringify(value), false); }catch(e){ console.error(e); }
+  }
+
+  /* ---------------- State ---------------- */
+  const FALLBACK_DISTRACTORS = ["стол","вода","быстро","солнце","машина","дом","зелёный","далеко","завтра","музыка","город","дерево","свет","утро","тяжёлый","громко","ребёнок","улица","дождь","друг"];
+
+  let state = {
+    view: "home",
+    loaded: false,
+    words: [],
+    confirmDeleteId: null,
+    toast: null,
+    add: { word:"", saving:false },
+    review: { queue:[], index:0, mode:null, options:[], typed:"", graded:false, wasCorrect:false, sessionTotal:0, sessionCorrect:false, finished:false, correctCount:0 },
+    translate: { text:"", lang:"en", result:"", loading:false },
+    today: { date: todayKey(), completed:0 },
+    theme: "light"
+  };
+
+  /* ---------------- Theme ---------------- */
+  function applyTheme(){
+    document.documentElement.setAttribute("data-theme", state.theme);
+  }
+  function toggleTheme(){
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    applyTheme();
+    saveJSON("theme", state.theme);
+    render();
+  }
+
+  function todayKey(){
+    const d = new Date();
+    return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+  }
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function showToast(msg){
+    state.toast = msg;
+    render();
+    setTimeout(function(){ state.toast=null; render(); }, 2400);
+  }
+
+  /* ---------------- SRS (SM-2 simplified) ---------------- */
+  function newSrs(){ return { ef:2.5, interval:0, reps:0, due: Date.now() }; }
+  function updateSrs(srs, quality){
+    let ef = srs.ef, interval = srs.interval, reps = srs.reps;
+    if(quality < 3){
+      reps = 0; interval = 1;
+    } else {
+      reps += 1;
+      if(reps === 1) interval = 1;
+      else if(reps === 2) interval = 6;
+      else interval = Math.round(interval * ef);
+    }
+    ef = ef + (0.1 - (5-quality)*(0.08+(5-quality)*0.02));
+    if(ef < 1.3) ef = 1.3;
+    const due = Date.now() + interval*24*60*60*1000;
+    return { ef:ef, interval:interval, reps:reps, due:due };
+  }
+  function wordStatus(w){
+    if(w.srs.reps === 0 && w.srs.interval === 0) return "new";
+    if(w.srs.due <= Date.now()) return "due";
+    return "ok";
+  }
+  function dueWords(){ return state.words.filter(function(w){ return w.srs.due <= Date.now(); }); }
+
+  /* ---------------- Translation (MyMemory, бесплатно, без ключа) ---------------- */
+  const EXAMPLE_TEMPLATES = [
+    "I use the word \"{w}\" every day.",
+    "Can you explain what \"{w}\" means?",
+    "She often says \"{w}\" in conversation.",
+    "This is a simple example with \"{w}\".",
+    "I just learned the word \"{w}\"."
+  ];
+
+  async function mymemoryTranslate(text, from, to){
+    const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) +
+      "&langpair=" + encodeURIComponent(from) + "|" + encodeURIComponent(to);
+    const res = await fetch(url);
+    if(!res.ok) throw new Error("translate-failed");
+    const data = await res.json();
+    const translated = data && data.responseData && data.responseData.translatedText;
+    if(!translated) throw new Error("translate-empty");
+    return translated;
+  }
+
+  async function fetchWordData(wordList){
+    const results = [];
+    for(const word of wordList){
+      const translation = await mymemoryTranslate(word, "en", "ru");
+      const template = EXAMPLE_TEMPLATES[Math.floor(Math.random()*EXAMPLE_TEMPLATES.length)];
+      const example = template.replace("{w}", word);
+      let exampleTranslation = "";
+      try{ exampleTranslation = await mymemoryTranslate(example, "en", "ru"); }catch(e){ /* не критично */ }
+      results.push({
+        word: word,
+        translation: translation,
+        example: example,
+        exampleTranslation: exampleTranslation
+      });
+    }
+    return results;
+  }
+
+  async function translateWord(text, langCode){
+    return await mymemoryTranslate(text, "ru", langCode);
+  }
+
+  /* ---------------- Mutations ---------------- */
+  function addWord(w){
+    state.words.unshift(w);
+    saveJSON("words", state.words);
+  }
+  function deleteWord(id){
+    state.words = state.words.filter(function(w){ return w.id !== id; });
+    saveJSON("words", state.words);
+  }
+  function persistToday(){ saveJSON("today", state.today); }
+
+  /* ---------------- Render: shell ---------------- */
+  function render(){
+    const root = document.getElementById("root");
+    let body = "";
+    if(!state.loaded){
+      body = '<div class="empty" style="padding-top:120px;">'+icon("book",40,"#AEAEB2")+'<p class="empty-text">Загрузка…</p></div>';
+    } else if(state.view === "home"){
+      body = renderHome();
+    } else if(state.view === "add"){
+      body = renderAdd();
+    } else if(state.view === "list"){
+      body = renderList();
+    } else if(state.view === "review"){
+      body = renderReview();
+    } else if(state.view === "translate"){
+      body = renderTranslate();
+    }
+
+    root.innerHTML =
+      renderHeader() +
+      '<div class="view">' + body + '</div>' +
+      (state.toast ? '<div class="toast">'+esc(state.toast)+'</div>' : '') +
+      renderTabbar();
+
+    attachHandlers();
+  }
+
+  function headerInfo(){
+    switch(state.view){
+      case "home": return ["СЕГОДНЯ","Слова","Повторяй чуть-чуть каждый день"];
+      case "add": return ["НОВОЕ СЛОВО","Добавить","Впиши слово и перевод"];
+      case "list": return ["СЛОВАРЬ","Все слова", state.words.length+" "+pluralWords(state.words.length)];
+      case "review": return ["ПОВТОРЕНИЕ","Повторение","Закрепляем слова"];
+      case "translate": return ["ПЕРЕВОДЧИК","Переводчик","Выбери язык и переведи слово"];
+    }
+    return ["","",""];
+  }
+  function pluralWords(n){
+    const mod10 = n%10, mod100 = n%100;
+    if(mod10===1 && mod100!==11) return "слово";
+    if([2,3,4].indexOf(mod10)!==-1 && [12,13,14].indexOf(mod100)===-1) return "слова";
+    return "слов";
+  }
+  function renderHeader(){
+    const info = headerInfo();
+    return '<div class="header">'+
+      '<div>'+
+        '<p class="eyebrow">'+info[0]+'</p>'+
+        '<h1 class="title-lg">'+info[1]+'</h1>'+
+        '<p class="subtitle">'+info[2]+'</p>'+
+      '</div>'+
+      '<button class="theme-toggle" data-action="theme-toggle" aria-label="Сменить тему">'+
+        icon(state.theme==="dark" ? "sun" : "moon", 18) +
+      '</button>'+
+    '</div>';
+  }
+
+  function renderTabbar(){
+    const due = state.loaded ? dueWords().length : 0;
+    const tabs = [
+      ["home","home","Главная"],
+      ["add","plus","Добавить"],
+      ["list","list","Словарь"],
+      ["review","repeat","Повтор"],
+      ["translate","translate","Перевод"]
+    ];
+    return '<div class="tabbar">' + tabs.map(function(t){
+      const active = state.view===t[0];
+      const badge = (t[0]==="review" && due>0) ? '<span class="badge">'+(due>99?"99+":due)+'</span>' : "";
+      return '<button class="tab '+(active?"active":"")+'" data-action="nav" data-view="'+t[0]+'">'+
+        badge + icon(t[1], 23) + '<span>'+t[2]+'</span>' +
+      '</button>';
+    }).join("") + '</div>';
+  }
+
+  /* ---------------- Render: Home ---------------- */
+  function renderHome(){
+    const due = dueWords().length;
+    const total = state.words.length;
+    const learned = state.words.filter(function(w){ return wordStatus(w)==="ok"; }).length;
+    const completedToday = (state.today.date===todayKey()) ? state.today.completed : 0;
+    const ringTotal = Math.max(due + completedToday, 1);
+    const frac = Math.min(completedToday / ringTotal, 1);
+    const r = 42, c = 2*Math.PI*r;
+    const dash = c*frac;
+
+    let html = '<div class="section" style="margin-top:14px;"><div class="card">'+
+      '<div class="ring-wrap">'+
+        '<svg width="100" height="100" viewBox="0 0 100 100">'+
+          '<circle cx="50" cy="50" r="'+r+'" fill="none" style="stroke:var(--ring-track)" stroke-width="9"/>'+
+          '<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="'+(due>0?"#30B36A":"#34C759")+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+dash+' '+c+'" transform="rotate(-90 50 50)" style="transition:stroke-dasharray .4s ease"/>'+
+          '<text x="50" y="55" text-anchor="middle" font-size="22" font-weight="700" style="fill:var(--label)" font-family="-apple-system,sans-serif">'+(due>0?due:"✓ ").replace("✓ ","")+'</text>'+
+        '</svg>'+
+        '<div class="ring-stats">'+
+          (due>0
+            ? '<div class="ring-num">'+due+' '+pluralWords(due)+'</div><div class="ring-label">ждут повторения</div>'
+            : '<div class="ring-num" style="color:#34C759">Всё повторено</div><div class="ring-label">отличная работа сегодня</div>')+
+          '<div class="stat-row">'+
+            '<div class="stat-pill"><div class="n">'+total+'</div><div class="l">в словаре</div></div>'+
+            '<div class="stat-pill"><div class="n">'+learned+'</div><div class="l">выучено</div></div>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+      (due>0
+        ? '<div style="padding:0 20px 20px;"><button class="btn btn-primary btn-block" data-action="nav" data-view="review">Начать повторение</button></div>'
+        : '<div style="padding:0 20px 20px;"><button class="btn btn-secondary btn-block" data-action="nav" data-view="add">Добавить слова</button></div>')+
+    '</div></div>';
+
+    if(total === 0){
+      html += '<div class="section"><div class="empty">'+
+        icon("book",40,"#AEAEB2")+
+        '<p class="empty-title">Словарь пуст</p>'+
+        '<p class="empty-text">Добавь слово вручную или сфотографируй страницу книги — приложение само распознает слова.</p>'+
+      '</div></div>';
+    } else {
+      const recent = state.words.slice(0,4);
+      html += '<div class="section"><p class="section-title">Недавно добавлено</p><div class="list">'+
+        recent.map(renderWordRow).join("") +
+      '</div></div>';
+    }
+    return html;
+  }
+
+  /* ---------------- Render: Add ---------------- */
+  function renderAdd(){
+    const a = state.add;
+    return '<div class="section"><div class="card" style="padding:18px;">'+
+      '<div class="field" style="margin-bottom:6px;">'+
+        '<p class="field-label">СЛОВО (АНГЛИЙСКИЙ)</p>'+
+        '<input class="input" id="f-word" placeholder="serendipity" value="'+esc(a.word)+'" '+(a.saving?"disabled":"")+' autocomplete="off">'+
+      '</div>'+
+    '</div></div>'+
+    '<div class="section">'+
+      '<button class="btn btn-primary btn-block" data-action="add-save" '+(a.saving?"disabled":"")+'>'+
+        (a.saving ? "Перевожу…" : "Добавить слово") +
+      '</button>'+
+    '</div>';
+  }
+
+  /* ---------------- Render: List ---------------- */
+  function renderList(){
+    if(state.words.length === 0){
+      return '<div class="section"><div class="empty">'+icon("list",36,"#AEAEB2")+
+        '<p class="empty-title">Пока пусто</p>'+
+        '<p class="empty-text">Добавленные слова появятся здесь.</p>'+
+      '</div></div>';
+    }
+    return '<div class="section"><div class="list">'+
+      state.words.map(renderWordRow).join("") +
+    '</div></div>';
+  }
+
+  function renderWordRow(w){
+    const status = wordStatus(w);
+    const statusClass = status==="new" ? "status-new" : status==="due" ? "status-due" : "status-ok";
+    if(state.confirmDeleteId === w.id){
+      return '<div class="row">'+
+        '<div class="word-main"><div class="word-en">'+esc(w.word)+'</div></div>'+
+        '<div class="confirm-row">'+
+          '<button class="btn btn-ghost" data-action="delete-cancel">Отмена</button>'+
+          '<button class="btn btn-danger" data-action="delete-confirm" data-id="'+w.id+'">Удалить</button>'+
+        '</div>'+
+      '</div>';
+    }
+    return '<div class="row">'+
+      '<span class="status-dot '+statusClass+'"></span>'+
+      '<div class="word-main">'+
+        '<div class="word-en">'+esc(w.word)+'</div>'+
+        '<div class="word-ru">'+esc(w.translation)+'</div>'+
+      '</div>'+
+      '<button class="trash-btn" data-action="delete-ask" data-id="'+w.id+'">'+icon("trash",18)+'</button>'+
+    '</div>';
+  }
+
+  /* ---------------- Render: Review ---------------- */
+  function renderReview(){
+    const r = state.review;
+
+    if(r.queue.length === 0 && !r.finished){
+      const due = dueWords();
+      if(due.length === 0){
+        return '<div class="section"><div class="empty">'+icon("repeat",36,"#34C759")+
+          '<p class="empty-title">Нечего повторять</p>'+
+          '<p class="empty-text">Все слова повторены. Загляни позже или добавь новые слова.</p>'+
+        '</div></div>';
+      }
+      return '<div class="section"><div class="card" style="padding:28px 20px; text-align:center;">'+
+        '<p class="empty-title">Готов повторить '+due.length+' '+pluralWords(due.length)+'?</p>'+
+        '<p class="empty-text" style="margin-bottom:18px;">Иногда нужно напечатать перевод, иногда — выбрать из вариантов.</p>'+
+        '<button class="btn btn-primary btn-block" data-action="review-start">Начать</button>'+
+      '</div></div>';
+    }
+
+    if(r.finished){
+      const pct = r.sessionTotal>0 ? Math.round(100*r.correctCount/r.sessionTotal) : 100;
+      return '<div class="section"><div class="card" style="padding:32px 20px; text-align:center;">'+
+        icon("check",36,"#34C759")+
+        '<p class="empty-title" style="margin-top:10px;">Сессия завершена</p>'+
+        '<p class="empty-text">Правильно: '+r.correctCount+' из '+r.sessionTotal+' ('+pct+'%)</p>'+
+        '<button class="btn btn-primary btn-block" style="margin-top:18px;" data-action="nav" data-view="home">На главную</button>'+
+      '</div></div>';
+    }
+
+    const w = r.queue[r.index];
+    const segs = r.queue.map(function(_, i){
+      return '<div class="seg '+(i<r.index?"done":i===r.index?"current":"")+'"></div>';
+    }).join("");
+
+    let inner = '<div class="review-word">'+esc(w.word)+'</div><div class="review-hint">переведи на русский</div>';
+
+    if(r.mode === "typing"){
+      if(!r.graded){
+        inner += '<input class="input" id="typed-answer" style="margin-top:20px; text-align:center; font-size:18px;" placeholder="Введи перевод…" value="'+esc(r.typed)+'" autocomplete="off" autocapitalize="off">'+
+          '<button class="btn btn-primary btn-block" style="margin-top:14px;" data-action="review-submit-typing">Проверить</button>';
+      } else {
+        inner += '<div class="result-banner '+(r.wasCorrect?"ok":"bad")+'">'+icon(r.wasCorrect?"check":"x",20)+' '+(r.wasCorrect?"Верно":"Правильный ответ: "+esc(w.translation))+'</div>'+
+          (w.example ? '<div class="example-box"><strong>'+esc(w.word)+'</strong> — '+esc(w.example)+(w.exampleTranslation?'<br><span style="color:var(--label-3)">'+esc(w.exampleTranslation)+'</span>':'')+'</div>' : '')+
+          '<button class="btn btn-primary btn-block" style="margin-top:18px;" data-action="review-next">'+(r.index<r.queue.length-1?"Дальше":"Завершить")+'</button>';
+      }
+    } else {
+      inner += '<div style="margin-top:18px;">' + r.options.map(function(opt, i){
+        let cls = "";
+        if(r.graded){
+          if(opt === w.translation) cls = "correct";
+          else if(opt === r.typed) cls = "incorrect";
+          else cls = "dim";
+        }
+        return '<div class="option-row '+cls+'" data-action="review-choose" data-opt="'+i+'">'+esc(opt)+'</div>';
+      }).join("") + '</div>';
+      if(r.graded){
+        inner += (w.example ? '<div class="example-box"><strong>'+esc(w.word)+'</strong> — '+esc(w.example)+(w.exampleTranslation?'<br><span style="color:var(--label-3)">'+esc(w.exampleTranslation)+'</span>':'')+'</div>' : '')+
+          '<button class="btn btn-primary btn-block" style="margin-top:18px;" data-action="review-next">'+(r.index<r.queue.length-1?"Дальше":"Завершить")+'</button>';
+      }
+    }
+
+    return '<div class="review-progress">'+segs+'</div>'+
+      '<div class="review-card">'+inner+'</div>';
+  }
+
+  /* ---------------- Render: Translate ---------------- */
+  function renderTranslate(){
+    const t = state.translate;
+    const current = LANGUAGES.find(function(l){ return l.code===t.lang; }) || LANGUAGES[0];
+
+    let html = '<div class="section" style="margin-top:14px;">'+
+      '<p class="section-title">Язык перевода</p>'+
+      '<div class="lang-scroll">' +
+        LANGUAGES.map(function(l){
+          const active = l.code===t.lang;
+          return '<button class="lang-chip '+(active?"active":"")+'" data-action="translate-lang" data-lang="'+l.code+'">'+
+            flagIcon(l.flag,20) + '<span>'+esc(l.name)+'</span>' +
+          '</button>';
+        }).join("") +
+      '</div>'+
+    '</div>';
+
+    html += '<div class="section"><div class="card" style="padding:18px;">'+
+      '<div class="field" style="margin-bottom:12px;">'+
+        '<p class="field-label">СЛОВО ИЛИ ФРАЗА</p>'+
+        '<input class="input" id="t-input" placeholder="Например: доброе утро" value="'+esc(t.text)+'" autocomplete="off">'+
+      '</div>'+
+      '<button class="btn btn-primary btn-block" data-action="translate-run" '+(t.loading?"disabled":"")+'>'+
+        (t.loading ? "Перевожу…" : "Перевести на «"+esc(current.name)+"»") +
+      '</button>'+
+    '</div></div>';
+
+    if(t.result){
+      html += '<div class="section"><div class="card" style="padding:24px 18px;">'+
+        '<div class="translate-result">'+
+          flagIcon(current.flag,30)+
+          '<div class="word">'+esc(t.result)+'</div>'+
+          '<div class="lang-name">'+esc(current.name)+'</div>'+
+        '</div>'+
+      '</div></div>';
+    }
+
+    return html;
+  }
+
+  /* ---------------- Handlers ---------------- */
+  function attachHandlers(){
+    const root = document.getElementById("root");
+    root.onclick = function(e){
+      const el = e.target.closest("[data-action]");
+      if(!el) return;
+      const action = el.dataset.action;
+      handlers[action] && handlers[action](el, e);
+    };
+    const wEl = document.getElementById("f-word");
+    if(wEl){
+      wEl.oninput = function(){ state.add.word = wEl.value; };
+      wEl.onkeydown = function(e){ if(e.key==="Enter") handlers["add-save"](); };
+      wEl.focus();
+    }
+    const typedEl = document.getElementById("typed-answer");
+    if(typedEl){
+      typedEl.oninput = function(){ state.review.typed = typedEl.value; };
+      typedEl.onkeydown = function(e){ if(e.key==="Enter") handlers["review-submit-typing"](); };
+      typedEl.focus();
+    }
+    const tEl2 = document.getElementById("t-input");
+    if(tEl2){
+      tEl2.oninput = function(){ state.translate.text = tEl2.value; };
+      tEl2.onkeydown = function(e){ if(e.key==="Enter") handlers["translate-run"](); };
+    }
+  }
+
+  const handlers = {
+    "theme-toggle": function(){ toggleTheme(); },
+
+    "nav": function(el){
+      state.view = el.dataset.view;
+      if(state.view === "review"){
+        state.review = { queue:[], index:0, mode:null, options:[], typed:"", graded:false, wasCorrect:false, sessionTotal:0, correctCount:0, finished:false };
+      }
+      render();
+    },
+
+    "add-save": async function(){
+      const word = state.add.word.trim();
+      if(!word){ showToast("Сначала введи слово"); return; }
+      state.add.saving = true; render();
+      try{
+        const data = await fetchWordData([word]);
+        const info = (data && data[0]) || {};
+        addWord({
+          id: uid(),
+          word: word,
+          translation: info.translation || "",
+          example: info.example || "",
+          exampleTranslation: info.exampleTranslation || "",
+          source: "ai",
+          created: Date.now(),
+          srs: newSrs()
+        });
+        state.add = { word:"", saving:false };
+        showToast("Слово добавлено");
+        state.view = "list";
+      }catch(e){
+        showToast("Не получилось перевести, попробуй ещё раз");
+        state.add.saving = false;
+      }
+      render();
+    },
+
+    "delete-ask": function(el){ state.confirmDeleteId = el.dataset.id; render(); },
+    "delete-cancel": function(){ state.confirmDeleteId = null; render(); },
+    "delete-confirm": function(el){
+      deleteWord(el.dataset.id);
+      state.confirmDeleteId = null;
+      showToast("Слово удалено");
+      render();
+    },
+
+    "review-start": function(){
+      const due = dueWords().slice();
+      // shuffle
+      for(let i=due.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=due[i]; due[i]=due[j]; due[j]=t; }
+      state.review.queue = due;
+      state.review.sessionTotal = due.length;
+      state.review.index = 0;
+      state.review.correctCount = 0;
+      prepareCard();
+      render();
+    },
+
+    "review-submit-typing": function(){
+      const r = state.review;
+      const w = r.queue[r.index];
+      const given = normalize(r.typed);
+      const accepted = w.translation.split(/[\/,;]/).map(normalize);
+      const correct = accepted.indexOf(given) !== -1 && given.length>0;
+      gradeCard(correct);
+      render();
+    },
+
+    "review-choose": function(el){
+      const r = state.review;
+      if(r.graded) return;
+      const w = r.queue[r.index];
+      const opt = r.options[parseInt(el.dataset.opt,10)];
+      r.typed = opt;
+      gradeCard(opt === w.translation);
+      render();
+    },
+
+    "review-next": function(){
+      const r = state.review;
+      if(r.index < r.queue.length - 1){
+        r.index += 1;
+        prepareCard();
+      } else {
+        r.finished = true;
+        if(state.today.date !== todayKey()){ state.today = { date: todayKey(), completed:0 }; }
+        state.today.completed += r.sessionTotal;
+        persistToday();
+      }
+      render();
+    },
+
+    "translate-lang": function(el){
+      state.translate.lang = el.dataset.lang;
+      render();
+    },
+
+    "translate-run": async function(){
+      const t = state.translate;
+      const text = t.text.trim();
+      if(!text){ showToast("Введи слово или фразу"); return; }
+      const lang = LANGUAGES.find(function(l){ return l.code===t.lang; });
+      t.loading = true; render();
+      try{
+        t.result = await translateWord(text, lang.code);
+      }catch(e){
+        showToast("Не получилось перевести, попробуй ещё раз");
+      }
+      t.loading = false;
+      render();
+    }
+  };
+
+  function normalize(s){
+    return String(s||"").toLowerCase().trim().replace(/[.,!?;:()«»"']/g,"").replace(/\s+/g," ");
+  }
+
+  function prepareCard(){
+    const r = state.review;
+    r.mode = Math.random() < 0.5 ? "typing" : "choice";
+    r.typed = "";
+    r.graded = false;
+    r.wasCorrect = false;
+    if(r.mode === "choice"){
+      const w = r.queue[r.index];
+      const pool = state.words.filter(function(x){ return x.id!==w.id; }).map(function(x){ return x.translation; });
+      const extra = FALLBACK_DISTRACTORS.filter(function(d){ return d !== w.translation; });
+      const combinedPool = pool.concat(extra);
+      // shuffle pool
+      for(let i=combinedPool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=combinedPool[i]; combinedPool[i]=combinedPool[j]; combinedPool[j]=t; }
+      const distractors = [];
+      const seen = {};
+      for(const c of combinedPool){
+        if(c===w.translation || seen[c]) continue;
+        seen[c]=true;
+        distractors.push(c);
+        if(distractors.length===3) break;
+      }
+      const options = distractors.concat([w.translation]);
+      for(let i=options.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=options[i]; options[i]=options[j]; options[j]=t; }
+      r.options = options;
+    }
+  }
+
+  function gradeCard(correct){
+    const r = state.review;
+    const w = r.queue[r.index];
+    r.graded = true;
+    r.wasCorrect = correct;
+    if(correct) r.correctCount += 1;
+    const idx = state.words.findIndex(function(x){ return x.id===w.id; });
+    if(idx !== -1){
+      state.words[idx].srs = updateSrs(state.words[idx].srs, correct ? 5 : 2);
+      saveJSON("words", state.words);
+    }
+  }
+
+  /* ---------------- Boot ---------------- */
+  async function boot(){
+    const words = await loadJSON("words", []);
+    const today = await loadJSON("today", { date: todayKey(), completed:0 });
+    const theme = await loadJSON("theme", "light");
+    state.words = words;
+    state.today = today.date === todayKey() ? today : { date: todayKey(), completed:0 };
+    state.theme = (theme === "dark") ? "dark" : "light";
+    applyTheme();
+    state.loaded = true;
+    render();
+  }
+  applyTheme();
+  boot();
+})();
+</script>
+</body>
+</html>
